@@ -1,0 +1,13 @@
+{
+  "name": "toolremask_small_offline",
+  "mode": "offline_replay",
+  "case_file": "data/bfcl_subset_small.jsonl",
+  "max_rounds": 2,
+  "methods": [
+    "vanilla",
+    "full_regen",
+    "random_remask",
+    "parser_remask",
+    "execution_remask"
+  ]
+}

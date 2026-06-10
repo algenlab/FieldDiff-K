@@ -1,0 +1,4 @@
+method,argument_f1,average_latency_s,average_rounds,avg_frozen_fields_per_round,avg_masked_fields_per_round,cases,destructive_edit_rate,duplicate_state_rate,edit_locality,executable_accuracy,field_parse_success_rate,field_preservation_rate,function_selection_accuracy,json_validity,partial_correct_field_rate,repair_success_failed_only,repair_success_rate,schema_validity,successful_round_index
+fielddiff_k,0.614476,2.605119,0.54,0.26,0.48,50,0.0,0.0,0.083402,0.16,0.341667,1.0,0.98,1.0,0.587,0.16,0.16,0.98,0.489796
+fielddiff_no_remask,0.528,1.877431,0.36,0.26,0.42,50,0.0,0.0,0.04856,0.12,0.34,1.0,0.9,1.0,0.587,0.12,0.12,0.92,0.238095
+fielddiff_validator_remask,0.614476,2.605221,0.54,0.26,0.48,50,0.0,0.0,0.083402,0.16,0.341667,1.0,0.98,1.0,0.587,0.16,0.16,0.98,0.489796

@@ -1,0 +1,24 @@
+{
+  "name": "fielddiff_dream_repair_pool",
+  "mode": "dream",
+  "case_file": "data/dream_planv2_failure_pool.jsonl",
+  "repair_initial_source": "vanilla_output",
+  "max_rounds": 3,
+  "methods": [
+    "vanilla",
+    "json_repair",
+    "full_regen",
+    "hybrid_remask_v2",
+    "fielddiff_no_remask",
+    "fielddiff_validator_remask",
+    "fielddiff_random_remask",
+    "fielddiff_k"
+  ],
+  "model": {
+    "name": "models/Dream-org__Dream-v0-Instruct-7B",
+    "max_new_tokens": 192,
+    "steps": 128,
+    "temperature": 0.0,
+    "seed": 0
+  }
+}

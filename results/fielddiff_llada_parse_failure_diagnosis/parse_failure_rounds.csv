@@ -1,0 +1,155 @@
+case_id,round,record_index,category,row_success,row_error_type,requested_fields,parsed_fields,parse_errors,raw_completion,prompt
+multiple_5,2,,json_or_tool_call_output,False,missing_required_arg,arguments.coordinates;arguments.date,,{},"```json
+{
+  ""coordinates"": (46.603354, 1.8883340),
+  ""date"": ""2019-12-13""
+}
+```:","user: What is the wind speed and temperature in location given by coordinates 46.603354,1.8883340 on December 13, 2019?"
+multiple_5,3,,json_or_tool_call_output,False,missing_required_arg,arguments.coordinates;arguments.date,,{},"```json
+{
+  ""coordinates"": (46.603354, 1.8883340),
+  ""date"": ""2019-12-13""
+}
+```:","user: What is the wind speed and temperature in location given by coordinates 46.603354,1.8883340 on December 13, 2019?"
+multiple_7,2,,value_format_error,False,function_selection_error,arguments.duration,,"{""arguments.duration"": ""invalid integer literal: 10;""}","```json
+arguments.duration = 10;
+```",user: How to assess the population growth in deer and their impact on woodland in Washington state over the past decade?
+multiple_7,3,,value_format_error,False,function_selection_error,arguments.duration,,"{""arguments.duration"": ""invalid integer literal: 10;""}","```json
+arguments.duration = 10;
+```",user: How to assess the population growth in deer and their impact on woodland in Washington state over the past decade?
+multiple_8,1,,json_or_tool_call_output,False,semantic_mismatch,arguments.budget,,{},"{
+  ""min"": 300000,
+  ""max"": 400000
+}","user: Find a 3 bedroom villa for sale within $300,000 to $400,000 budget in San Diego."
+multiple_8,2,,json_or_tool_call_output,False,semantic_mismatch,arguments.budget,,{},"{
+  ""min"": 300000,
+  ""max"": 400000
+}","user: Find a 3 bedroom villa for sale within $300,000 to $400,000 budget in San Diego."
+multiple_8,3,,json_or_tool_call_output,False,semantic_mismatch,arguments.budget,,{},"{
+  ""min"": 300000,
+  ""max"": 400000
+}","user: Find a 3 bedroom villa for sale within $300,000 to $400,000 budget in San Diego."
+multiple_23,2,,value_format_error,True,none,arguments.player_name;arguments.stats_fields,arguments.player_name,"{""arguments.stats_fields"": ""invalid array literal: [\""points_per_game\"", \""assists\"", \""minutes_per_game\""];""}","```json
+arguments.player_name = ""LeBron James"";
+arguments.stats_fields = [""points_per_game"", ""assists"", ""minutes_per_game""];
+```","user: What are the current stats for basketball player LeBron James including points per game, assists, and minutes per game."
+multiple_26,1,,json_or_tool_call_output,False,semantic_mismatch,arguments.mission;arguments.trophy,,{},"{
+  ""arguments.mission"": ""Mission1"",
+  ""arguments.trophy"": ""Trophy""
+}",user: Find out the rewards for playing Fortnite on Playstation platform with different missions and trophies
+multiple_26,2,,json_or_tool_call_output,False,semantic_mismatch,arguments.mission;arguments.trophy,,{},"{
+  ""arguments.mission"": ""Mission1"",
+  ""arguments.trophy"": ""Trophy""
+}",user: Find out the rewards for playing Fortnite on Playstation platform with different missions and trophies
+multiple_26,3,,json_or_tool_call_output,False,semantic_mismatch,arguments.mission;arguments.trophy,,{},"{
+  ""arguments.mission"": ""Mission1"",
+  ""arguments.trophy"": ""Trophy""
+}",user: Find out the rewards for playing Fortnite on Playstation platform with different missions and trophies
+multiple_35,2,,json_or_tool_call_output,False,function_selection_error,arguments.num1;arguments.num2,,{},"{
+  ""arguments.num1"": 128,
+  ""arguments.num2"": 256
+}",user: Calculate the greatest common divisor between 128 and 256.
+multiple_35,3,,json_or_tool_call_output,False,function_selection_error,arguments.num1;arguments.num2,,{},"{
+  ""arguments.num1"": 128,
+  ""arguments.num2"": 256
+}",user: Calculate the greatest common divisor between 128 and 256.
+parallel_6,1,,json_or_tool_call_output,True,none,arguments.city;arguments.purchase_amount;arguments.state,,{},"{
+  ""city"": ""Portland"",
+  ""purchase_amount"": 11.23,
+  ""state"": ""Oregon""
+}","user: Calculate the amount of sales tax to be added on a purchase amount of $30.45 in Chicago, Illinois, $52.33 in Sacramento, California and $11.23 in Portland, Oregon."
+parallel_8,1,,json_or_tool_call_output,False,missing_required_arg,arguments.area;arguments.type;arguments.year,,{},"{
+  ""area"": [""New York City, NY"", ""Los Angeles, CA"", ""Alaska state"", ""USA""],
+  ""type"": ""population"",
+  ""year"": 2020
+}","user: Fetch the population of New York City, NY,  and Los Angeles, CA from US Census Database, and also get the population data for Alaska state and USA"
+parallel_8,2,,json_or_tool_call_output,False,missing_required_arg,arguments.area;arguments.type,,{},"{
+  ""arguments.area"": ""New York City, NY"",
+  ""arguments.type"": ""city"",
+  ""arguments.area"": ""Los Angeles, CA"",
+  ""arguments.type"": ""city"",
+  ""arguments.area"": ""Alaska"",
+  ""arguments.type"": ""state"",
+  ""arguments.area"": ""USA"",
+  ""arguments.type"": ""country""
+}","user: Fetch the population of New York City, NY,  and Los Angeles, CA from US Census Database, and also get the population data for Alaska state and USA"
+parallel_8,3,,json_or_tool_call_output,False,missing_required_arg,arguments.area;arguments.type,,{},"{
+  ""arguments.area"": ""New York City, NY"",
+  ""arguments.type"": ""city"",
+  ""arguments.area"": ""Los Angeles, CA"",
+  ""arguments.type"": ""city"",
+  ""arguments.area"": ""Alaska"",
+  ""arguments.type"": ""state"",
+  ""arguments.area"": ""USA"",
+  ""arguments.type"": ""country""
+}","user: Fetch the population of New York City, NY,  and Los Angeles, CA from US Census Database, and also get the population data for Alaska state and USA"
+parallel_11,1,,json_or_tool_call_output,False,semantic_mismatch,arguments.location;arguments.size,,{},"{
+  ""location"": ""Los Angeles"",
+  ""size"": 4000
+}",user: Predict house price for a house of size 3000 sq ft. in location New York and 4000 sq ft. in Los Angeles using Machine Learning Model.
+parallel_14,1,,value_format_error,False,semantic_mismatch,arguments.interest_rate,,"{""arguments.interest_rate"": ""invalid number literal: 0.05;""}","```json
+arguments.interest_rate = 0.05;
+```","user: Calculate the Present Value of an investment paying $1000 per year, with an interest rate of 5%, for 10, 20 and 30 years."
+parallel_14,2,,value_format_error,False,semantic_mismatch,arguments.interest_rate,,"{""arguments.interest_rate"": ""invalid number literal: 0.05;""}","```json
+arguments.interest_rate = 0.05;
+```","user: Calculate the Present Value of an investment paying $1000 per year, with an interest rate of 5%, for 10, 20 and 30 years."
+parallel_14,3,,value_format_error,False,semantic_mismatch,arguments.interest_rate,,"{""arguments.interest_rate"": ""invalid number literal: 0.05;""}","```json
+arguments.interest_rate = 0.05;
+```","user: Calculate the Present Value of an investment paying $1000 per year, with an interest rate of 5%, for 10, 20 and 30 years."
+parallel_17,1,,json_or_tool_call_output,False,schema_error,arguments.symbol,,{},"{
+  ""arguments"": {
+    ""data_points"": [""price"", ""volume""],
+    ""symbol"": [""AAPL"", ""GOOGL"", ""MSFT""]
+  }
+}","user: Get the latest closing prices and volumes for Apple Inc., Google LLC., and Microsoft Corporation in the New York Stock Exchange"
+parallel_17,2,,json_or_tool_call_output,False,schema_error,arguments.symbol,,{},"{
+  ""arguments"": {
+    ""data_points"": [""price"", ""volume""],
+    ""symbol"": [""AAPL"", ""GOOGL"", ""MSFT""]
+  }
+}","user: Get the latest closing prices and volumes for Apple Inc., Google LLC., and Microsoft Corporation in the New York Stock Exchange"
+parallel_17,3,,json_or_tool_call_output,False,schema_error,arguments.symbol,,{},"{
+  ""arguments"": {
+    ""data_points"": [""price"", ""volume""],
+    ""symbol"": [""AAPL"", ""GOOGL"", ""MSFT""]
+  }
+}","user: Get the latest closing prices and volumes for Apple Inc., Google LLC., and Microsoft Corporation in the New York Stock Exchange"
+parallel_20,1,,value_format_error,False,semantic_mismatch,arguments.annual_income;arguments.loan_amount,arguments.annual_income,"{""arguments.loan_amount"": ""invalid integer literal: 700000...............................................""}","arguments.annual_income = 120000
+arguments.loan_amount = 700000...............................................","user: Can you check my loan eligibility for a home loan of amount $500,000 from HSBC with annual income $100,000 and for Wells Fargo for a amount of $700,000 with annual income of $120,000?"
+parallel_20,2,,value_format_error,False,semantic_mismatch,arguments.annual_income;arguments.loan_amount,arguments.annual_income,"{""arguments.loan_amount"": ""invalid integer literal: 700000...............................................""}","arguments.annual_income = 120000
+arguments.loan_amount = 700000...............................................","user: Can you check my loan eligibility for a home loan of amount $500,000 from HSBC with annual income $100,000 and for Wells Fargo for a amount of $700,000 with annual income of $120,000?"
+parallel_20,3,,value_format_error,False,semantic_mismatch,arguments.annual_income;arguments.loan_amount,arguments.annual_income,"{""arguments.loan_amount"": ""invalid integer literal: 700000...............................................""}","arguments.annual_income = 120000
+arguments.loan_amount = 700000...............................................","user: Can you check my loan eligibility for a home loan of amount $500,000 from HSBC with annual income $100,000 and for Wells Fargo for a amount of $700,000 with annual income of $120,000?"
+parallel_22,1,,json_or_tool_call_output,False,missing_required_arg,arguments.case_number;arguments.court;arguments.details,,{},"{
+  ""case_number"": ""GH5678"",
+  ""court"": ""Orange County Court"",
+  ""details"": ""Case number GH5678 in Orange County Court""
+}","user: What is the status and scheduled trial date for case number XY1234 in Los Angeles County Court, and case number GH5678 in Orange County Court?"
+parallel_22,2,,json_or_tool_call_output,False,missing_required_arg,arguments.case_number;arguments.court,,{},"{
+  ""case_number"": ""GH5678"",
+  ""court"": ""Orange County Court""
+}","user: What is the status and scheduled trial date for case number XY1234 in Los Angeles County Court, and case number GH5678 in Orange County Court?"
+parallel_22,3,,json_or_tool_call_output,False,missing_required_arg,arguments.case_number;arguments.court,,{},"{
+  ""case_number"": ""GH5678"",
+  ""court"": ""Orange County Court""
+}","user: What is the status and scheduled trial date for case number XY1234 in Los Angeles County Court, and case number GH5678 in Orange County Court?"
+parallel_23,1,,json_or_tool_call_output,False,semantic_mismatch,arguments.duration;arguments.payor_income;arguments.recipient_income,,{},"{
+  ""duration"": 20,
+  ""payor_income"": 10000,
+  ""recipient_income"": 3000
+}","user: Please calculate the amount of alimony the payor spouse would have to pay to the recipient spouse in California for the next 10 years and 20 years if the payor spouse's monthly gross income is $10,000 and the recipient spouse's monthly gross income is $3,000."
+parallel_24,1,,json_or_tool_call_output,False,missing_required_arg,arguments.case_number;arguments.include_history;arguments.include_litigants,,{},"{
+  ""case_number"": ""2847364725"",
+  ""include_history"": true,
+  ""include_litigants"": true
+}","user: Can you find me case law details of Case No 28473 and 64725, their history and details of litigants?"
+parallel_24,2,,json_or_tool_call_output,False,missing_required_arg,arguments.case_number,,{},"{
+  ""case_number"": ""28473, 64725"",
+  ""include_history"": true,
+  ""include_litigants"": true
+}","user: Can you find me case law details of Case No 28473 and 64725, their history and details of litigants?"
+parallel_24,3,,json_or_tool_call_output,False,missing_required_arg,arguments.case_number,,{},"{
+  ""case_number"": ""28473, 64725"",
+  ""include_history"": true,
+  ""include_litigants"": true
+}","user: Can you find me case law details of Case No 28473 and 64725, their history and details of litigants?"

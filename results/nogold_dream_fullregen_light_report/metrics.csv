@@ -1,0 +1,2 @@
+method,argument_f1,average_latency_s,average_rounds,cases,destructive_edit_rate,edit_locality,executable_accuracy,field_preservation_rate,function_selection_accuracy,json_validity,partial_correct_field_rate,repair_success_failed_only,repair_success_rate,schema_validity
+full_regen,0.541333,4.23299,0.64,50,0.05,0.073675,0.1,0.983333,0.88,0.96,0.587,0.1,0.1,0.9

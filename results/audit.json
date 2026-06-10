@@ -1,0 +1,30 @@
+{
+  "device_failures": [],
+  "outside_path_failures": [],
+  "prediction_files": [
+    "/ssd1/liaokunpeng/paper/DLM/results/dream_bfcl_singlecall/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/dream_bfcl_subset/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/dream_smoke/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/llada_bfcl_singlecall/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/llada_bfcl_subset/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/llada_smoke/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv2_dream_repair_pool/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv2_dream_repair_pool_smoke/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv2_dream_vanilla_pool/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv2_llada_repair_pool/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv2_llada_repair_pool_smoke/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv2_llada_vanilla_pool/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv3_dream_repair_pool/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv3_dream_repair_pool_smoke/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv3_dream_repair_pool_smoke_v2/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv3_dream_repair_pool_smoke_v3/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv3_llada_repair_pool/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv3_llada_repair_pool_smoke/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/planv3_llada_repair_pool_smoke_v2/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/qwen3_bfcl_singlecall/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/qwen3_bfcl_subset/predictions.jsonl",
+    "/ssd1/liaokunpeng/paper/DLM/results/smoke/predictions.jsonl"
+  ],
+  "project_root": "/ssd1/liaokunpeng/paper/DLM",
+  "success": true
+}

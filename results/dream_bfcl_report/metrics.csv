@@ -1,0 +1,6 @@
+method,argument_f1,average_latency_s,average_rounds,cases,destructive_edit_rate,executable_accuracy,function_selection_accuracy,json_validity,repair_success_rate,schema_validity
+execution_remask,0.666667,5.744212,0.733333,15,0.133333,0.666667,0.733333,1.0,0.666667,0.933333
+full_regen,0.777778,9.254181,0.666667,15,0.033333,0.733333,0.866667,0.933333,0.733333,0.866667
+parser_remask,0.666667,5.744269,0.733333,15,0.133333,0.666667,0.733333,1.0,0.666667,0.933333
+random_remask,0.711111,5.647572,0.8,15,0.066667,0.6,0.6,1.0,0.6,1.0
+vanilla,0.764444,6.035875,0.0,15,0.0,0.6,0.733333,0.866667,0.6,0.8

@@ -1,0 +1,6 @@
+method,argument_f1,average_latency_s,average_rounds,cases,destructive_edit_rate,executable_accuracy,function_selection_accuracy,json_validity,repair_success_rate,schema_validity
+execution_remask,1.0,0.002,1.0,3,0.0,1.0,1.0,1.0,1.0,1.0
+full_regen,1.0,0.002,1.0,3,0.0,1.0,1.0,1.0,1.0,1.0
+parser_remask,1.0,0.002,1.0,3,0.0,1.0,1.0,1.0,1.0,1.0
+random_remask,0.388889,0.003,2.0,3,0.333333,0.0,0.666667,1.0,0.0,0.666667
+vanilla,0.388889,0.001,0.0,3,0.0,0.0,0.666667,1.0,0.0,0.666667

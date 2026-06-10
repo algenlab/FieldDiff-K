@@ -1,0 +1,20 @@
+{
+  "name": "toolremask_dream_bfcl_v4_singlecall_subset",
+  "mode": "dream",
+  "case_file": "data/bfcl_v4_singlecall_subset.jsonl",
+  "max_rounds": 2,
+  "methods": [
+    "vanilla",
+    "full_regen",
+    "random_remask",
+    "parser_remask",
+    "execution_remask"
+  ],
+  "model": {
+    "name": "models/Dream-org__Dream-v0-Instruct-7B",
+    "max_new_tokens": 192,
+    "steps": 128,
+    "temperature": 0.0,
+    "seed": 0
+  }
+}

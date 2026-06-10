@@ -1,0 +1,22 @@
+{
+  "name": "fielddiff_dream_nogold_light",
+  "mode": "dream",
+  "case_file": "data/dream_planv2_failure_pool.jsonl",
+  "repair_initial_source": "vanilla_output",
+  "max_rounds": 3,
+  "use_gold_feedback": false,
+  "nogold_grounding_mode": "off",
+  "evaluate_with_gold": true,
+  "methods": [
+    "fielddiff_no_remask",
+    "fielddiff_validator_remask",
+    "fielddiff_k"
+  ],
+  "model": {
+    "name": "models/Dream-org__Dream-v0-Instruct-7B",
+    "max_new_tokens": 192,
+    "steps": 128,
+    "temperature": 0.0,
+    "seed": 0
+  }
+}

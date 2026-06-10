@@ -1,0 +1,18 @@
+{
+  "vanilla": {
+    "argument_f1": 0.436349,
+    "average_latency_s": 5.685608,
+    "average_rounds": 0.0,
+    "cases": 200,
+    "destructive_edit_rate": 0.0,
+    "edit_locality": 0.0,
+    "executable_accuracy": 0.28,
+    "field_preservation_rate": 1.0,
+    "function_selection_accuracy": 0.59,
+    "json_validity": 0.88,
+    "partial_correct_field_rate": 0.489,
+    "repair_success_failed_only": 0.0,
+    "repair_success_rate": 0.28,
+    "schema_validity": 0.75
+  }
+}

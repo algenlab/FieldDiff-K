@@ -1,0 +1,26 @@
+{
+  "name": "toolremask_llada_planv3_repair_pool",
+  "mode": "llada",
+  "case_file": "data/llada_planv2_failure_pool.jsonl",
+  "repair_initial_source": "vanilla_output",
+  "max_rounds": 2,
+  "methods": [
+    "vanilla",
+    "json_repair",
+    "full_regen",
+    "parser_remask",
+    "execution_remask",
+    "oracle_remask",
+    "parser_remask_v2",
+    "execution_remask_v2",
+    "oracle_remask_v2",
+    "hybrid_remask_v2"
+  ],
+  "model": {
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "gen_length": 128,
+    "steps": 128,
+    "block_length": 32,
+    "temperature": 0.0
+  }
+}

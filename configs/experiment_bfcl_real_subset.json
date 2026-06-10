@@ -1,0 +1,20 @@
+{
+  "name": "toolremask_bfcl_v4_real_subset",
+  "mode": "llada",
+  "case_file": "data/bfcl_v4_real_subset.jsonl",
+  "max_rounds": 2,
+  "methods": [
+    "vanilla",
+    "full_regen",
+    "random_remask",
+    "parser_remask",
+    "execution_remask"
+  ],
+  "model": {
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "gen_length": 128,
+    "steps": 128,
+    "block_length": 32,
+    "temperature": 0.0
+  }
+}

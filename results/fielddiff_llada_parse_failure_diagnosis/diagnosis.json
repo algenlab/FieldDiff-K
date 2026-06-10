@@ -1,0 +1,17 @@
+{
+  "category_counts": {
+    "json_or_tool_call_output": 25,
+    "value_format_error": 9
+  },
+  "failed_records": 34,
+  "global_field_parse_success_rate": 0.517241,
+  "method": "fielddiff_validator_remask",
+  "parsed_fields": 60,
+  "predictions": "/ssd1/liaokunpeng/paper/DLM/results/fielddiff_llada_nogold_grounded_diag_light/predictions.jsonl",
+  "records": 74,
+  "repair_successes": 5,
+  "requested_fields": 116,
+  "row_mean_field_parse_success_rate": 0.312167,
+  "rows": 50,
+  "rows_with_parse_failure": 15
+}

@@ -1,0 +1,15 @@
+{
+  "name": "toolremask_qwen3_bfcl_v4_singlecall_subset",
+  "mode": "causal_lm",
+  "case_file": "data/bfcl_v4_singlecall_subset.jsonl",
+  "max_rounds": 2,
+  "methods": [
+    "vanilla",
+    "self_correction"
+  ],
+  "model": {
+    "name": "models/Qwen__Qwen3-8B",
+    "max_new_tokens": 192,
+    "temperature": 0.0
+  }
+}

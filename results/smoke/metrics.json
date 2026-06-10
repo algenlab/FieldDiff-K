@@ -1,0 +1,62 @@
+{
+  "execution_remask": {
+    "argument_f1": 1.0,
+    "average_latency_s": 0.002,
+    "average_rounds": 1.0,
+    "cases": 1,
+    "destructive_edit_rate": 0.0,
+    "executable_accuracy": 1.0,
+    "function_selection_accuracy": 1.0,
+    "json_validity": 1.0,
+    "repair_success_rate": 1.0,
+    "schema_validity": 1.0
+  },
+  "full_regen": {
+    "argument_f1": 1.0,
+    "average_latency_s": 0.002,
+    "average_rounds": 1.0,
+    "cases": 1,
+    "destructive_edit_rate": 0.0,
+    "executable_accuracy": 1.0,
+    "function_selection_accuracy": 1.0,
+    "json_validity": 1.0,
+    "repair_success_rate": 1.0,
+    "schema_validity": 1.0
+  },
+  "parser_remask": {
+    "argument_f1": 1.0,
+    "average_latency_s": 0.002,
+    "average_rounds": 1.0,
+    "cases": 1,
+    "destructive_edit_rate": 0.0,
+    "executable_accuracy": 1.0,
+    "function_selection_accuracy": 1.0,
+    "json_validity": 1.0,
+    "repair_success_rate": 1.0,
+    "schema_validity": 1.0
+  },
+  "random_remask": {
+    "argument_f1": 0.666667,
+    "average_latency_s": 0.003,
+    "average_rounds": 2.0,
+    "cases": 1,
+    "destructive_edit_rate": 0.0,
+    "executable_accuracy": 0.0,
+    "function_selection_accuracy": 1.0,
+    "json_validity": 1.0,
+    "repair_success_rate": 0.0,
+    "schema_validity": 0.0
+  },
+  "vanilla": {
+    "argument_f1": 0.666667,
+    "average_latency_s": 0.001,
+    "average_rounds": 0.0,
+    "cases": 1,
+    "destructive_edit_rate": 0.0,
+    "executable_accuracy": 0.0,
+    "function_selection_accuracy": 1.0,
+    "json_validity": 1.0,
+    "repair_success_rate": 0.0,
+    "schema_validity": 0.0
+  }
+}

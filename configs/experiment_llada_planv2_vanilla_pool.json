@@ -1,0 +1,16 @@
+{
+  "name": "toolremask_llada_planv2_vanilla_pool",
+  "mode": "llada",
+  "case_file": "data/bfcl_v4_planv2_pool_200.jsonl",
+  "max_rounds": 2,
+  "methods": [
+    "vanilla"
+  ],
+  "model": {
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "gen_length": 128,
+    "steps": 128,
+    "block_length": 32,
+    "temperature": 0.0
+  }
+}

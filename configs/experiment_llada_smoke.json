@@ -1,0 +1,17 @@
+{
+  "name": "toolremask_llada_smoke",
+  "mode": "llada",
+  "case_file": "data/bfcl_v4_real_subset.jsonl",
+  "max_rounds": 1,
+  "methods": [
+    "vanilla",
+    "parser_remask"
+  ],
+  "model": {
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "gen_length": 128,
+    "steps": 128,
+    "block_length": 32,
+    "temperature": 0.0
+  }
+}

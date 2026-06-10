@@ -1,0 +1,18 @@
+{
+  "full_regen": {
+    "argument_f1": 0.541333,
+    "average_latency_s": 4.23299,
+    "average_rounds": 0.64,
+    "cases": 50,
+    "destructive_edit_rate": 0.05,
+    "edit_locality": 0.073675,
+    "executable_accuracy": 0.1,
+    "field_preservation_rate": 0.983333,
+    "function_selection_accuracy": 0.88,
+    "json_validity": 0.96,
+    "partial_correct_field_rate": 0.587,
+    "repair_success_failed_only": 0.1,
+    "repair_success_rate": 0.1,
+    "schema_validity": 0.9
+  }
+}

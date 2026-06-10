@@ -1,0 +1,19 @@
+{
+  "name": "fielddiff_only_llada_repair_pool",
+  "mode": "llada",
+  "case_file": "data/llada_planv2_failure_pool.jsonl",
+  "repair_initial_source": "vanilla_output",
+  "max_rounds": 3,
+  "methods": [
+    "fielddiff_no_remask",
+    "fielddiff_validator_remask",
+    "fielddiff_k"
+  ],
+  "model": {
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "gen_length": 128,
+    "steps": 128,
+    "block_length": 32,
+    "temperature": 0.0
+  }
+}

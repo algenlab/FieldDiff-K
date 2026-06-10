@@ -1,0 +1,23 @@
+{
+  "fielddiff_validator_remask": {
+    "argument_f1": 0.717143,
+    "average_latency_s": 6.610434,
+    "average_rounds": 1.32,
+    "avg_frozen_fields_per_round": 0.813333,
+    "avg_masked_fields_per_round": 0.906667,
+    "cases": 50,
+    "destructive_edit_rate": 0.0,
+    "duplicate_state_rate": 0.0,
+    "edit_locality": 0.130691,
+    "executable_accuracy": 0.4,
+    "field_parse_success_rate": 0.695,
+    "field_preservation_rate": 1.0,
+    "function_selection_accuracy": 0.98,
+    "json_validity": 1.0,
+    "partial_correct_field_rate": 0.587,
+    "repair_success_failed_only": 0.4,
+    "repair_success_rate": 0.4,
+    "schema_validity": 0.98,
+    "successful_round_index": 0.789474
+  }
+}

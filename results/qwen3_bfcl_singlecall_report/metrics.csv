@@ -1,0 +1,3 @@
+method,argument_f1,average_latency_s,average_rounds,cases,destructive_edit_rate,executable_accuracy,function_selection_accuracy,json_validity,repair_success_rate,schema_validity
+self_correction,1.0,1.160194,0.0,10,0.0,1.0,1.0,1.0,1.0,1.0
+vanilla,1.0,1.904772,0.0,10,0.0,1.0,1.0,1.0,1.0,1.0

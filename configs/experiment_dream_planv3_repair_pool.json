@@ -1,0 +1,26 @@
+{
+  "name": "toolremask_dream_planv3_repair_pool",
+  "mode": "dream",
+  "case_file": "data/dream_planv2_failure_pool.jsonl",
+  "repair_initial_source": "vanilla_output",
+  "max_rounds": 2,
+  "methods": [
+    "vanilla",
+    "json_repair",
+    "full_regen",
+    "parser_remask",
+    "execution_remask",
+    "oracle_remask",
+    "parser_remask_v2",
+    "execution_remask_v2",
+    "oracle_remask_v2",
+    "hybrid_remask_v2"
+  ],
+  "model": {
+    "name": "models/Dream-org__Dream-v0-Instruct-7B",
+    "max_new_tokens": 192,
+    "steps": 128,
+    "temperature": 0.0,
+    "seed": 0
+  }
+}
