@@ -80,6 +80,38 @@ def edit_locality(initial_text: str, final_text: str) -> float:
     return round(changed / max(len(initial_tokens), len(final_tokens), 1), 6)
 
 
+def wrong_field_paths(call: dict[str, Any], gold: dict[str, Any]) -> list[str]:
+    wrong: list[str] = []
+    call = call or {}
+    gold = gold or {}
+    if call.get("name") != gold.get("name"):
+        wrong.append("name")
+    call_args = call.get("arguments", {}) if isinstance(call.get("arguments", {}), dict) else {}
+    gold_args = gold.get("arguments", {}) if isinstance(gold.get("arguments", {}), dict) else {}
+    allowed_args = gold.get("_allowed_arguments", {}) if isinstance(gold, dict) else {}
+    for key, value in gold_args.items():
+        if key not in call_args or not _gold_value_matches(call_args.get(key), value, allowed_args.get(key)):
+            wrong.append(f"arguments.{key}")
+    for key, value in call_args.items():
+        if key not in gold_args and not _allowed_value(value, allowed_args.get(key)):
+            wrong.append(f"arguments.{key}")
+    return ["name"] + sorted(path for path in wrong if path != "name") if "name" in wrong else sorted(wrong)
+
+
+def field_localization_metrics(selected_fields: list[str], call: dict[str, Any], gold: dict[str, Any]) -> dict[str, float]:
+    selected = list(dict.fromkeys(selected_fields or []))
+    wrong = set(wrong_field_paths(call, gold))
+    hits = sum(1 for path in selected if path in wrong)
+    precision = hits / len(selected) if selected else 0.0
+    recall = hits / len(wrong) if wrong else 0.0
+    top1 = 1.0 if selected and selected[0] in wrong else 0.0
+    return {
+        "field_localization_precision": round(precision, 6),
+        "field_localization_recall": round(recall, 6),
+        "field_localization_top1_hit_rate": round(top1, 6),
+    }
+
+
 @dataclass
 class ExperimentMetrics:
     rows: list[dict[str, Any]] = field(default_factory=list)
@@ -152,6 +184,17 @@ def _summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "avg_masked_fields_per_round",
         "avg_frozen_fields_per_round",
         "duplicate_state_rate",
+        "avg_risk_selected_fields_per_round",
+        "avg_top_field_risk",
+        "risk_triggered_round_rate",
+        "function_relocalized_rate",
+        "instability_triggered_rate",
+        "avg_vr_candidates_per_round",
+        "avg_vr_mask_sets_per_round",
+        "avg_ar_verifier_scored_candidates_per_round",
+        "field_localization_precision",
+        "field_localization_recall",
+        "field_localization_top1_hit_rate",
     ]:
         if any(key in row for row in rows):
             summary[key] = _optional_mean(rows, key)
@@ -202,6 +245,12 @@ def _allowed_value(value: Any, allowed_values: Any) -> bool:
     if not isinstance(allowed_values, list):
         allowed_values = [allowed_values]
     return any(value == allowed for allowed in allowed_values if not _empty_allowed_value(allowed))
+
+
+def _gold_value_matches(predicted: Any, gold_value: Any, allowed_values: Any) -> bool:
+    if allowed_values is not None:
+        return _allowed_value(predicted, allowed_values)
+    return predicted == gold_value
 
 
 def _empty_allowed_value(value: Any) -> bool:

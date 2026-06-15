@@ -32,6 +32,10 @@ def run_repair(
     initial_trace: dict[str, Any] | None = None,
     use_gold_feedback: bool = True,
     nogold_grounding_mode: str = "both",
+    fielddiff_lite_config: dict[str, Any] | None = None,
+    fielddiff_learned_config: dict[str, Any] | None = None,
+    fielddiff_vr_config: dict[str, Any] | None = None,
+    fielddiff_vr_verifier_adapter: ModelAdapter | None = None,
 ) -> RepairResult:
     if method in FIELDDIFF_METHODS:
         return run_fielddiff_repair(
@@ -45,6 +49,10 @@ def run_repair(
             initial_text=initial_text,
             use_gold_feedback=use_gold_feedback,
             nogold_grounding_mode=nogold_grounding_mode,
+            fielddiff_lite_config=fielddiff_lite_config,
+            fielddiff_learned_config=fielddiff_learned_config,
+            fielddiff_vr_config=fielddiff_vr_config,
+            fielddiff_vr_verifier_adapter=fielddiff_vr_verifier_adapter,
         )
 
     started = time.perf_counter()

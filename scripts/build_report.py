@@ -46,7 +46,8 @@ def _inside(root: Path, path: str | Path) -> Path:
 
 
 def _write_csv(path: Path, summary: dict) -> None:
-    columns = ["method"] + sorted(next(iter(summary.values())).keys()) if summary else ["method"]
+    metric_keys = sorted({key for metrics in summary.values() for key in metrics})
+    columns = ["method"] + metric_keys
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=columns)
         writer.writeheader()

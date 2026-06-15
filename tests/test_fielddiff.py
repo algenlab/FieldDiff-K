@@ -184,3 +184,167 @@ def test_fielddiff_no_gold_grounding_mode_off_stops_on_schema_valid_call():
 
     assert result.rounds == 0
     assert adapter.prompts == []
+
+
+def test_fielddiff_lite_repairs_schema_valid_ungrounded_argument_and_records_risk():
+    from toolremask.fielddiff import run_fielddiff_repair
+
+    adapter = ScriptedCompleteAdapter(
+        [
+            "arguments.location = Tokyo",
+            "arguments.location = Tokyo",
+            '{"name":"get_weather","arguments":{"location":"Tokyo","date":"2026-06-10"}}',
+        ]
+    )
+    result = run_fielddiff_repair(
+        adapter=adapter,
+        prompt="weather in Tokyo on 2026-06-10",
+        schema=SCHEMA,
+        gold={"name": "get_weather", "arguments": {"location": "Tokyo", "date": "2026-06-10"}},
+        method="fielddiff_lite",
+        max_rounds=1,
+        initial_text='{"name":"get_weather","arguments":{"location":"Paris","date":"2026-06-10"}}',
+        use_gold_feedback=False,
+    )
+
+    assert '"location":"Tokyo"' in result.final_text
+    assert result.history[1]["risk_selected_fields"] == ["arguments.location"]
+    assert result.history[1]["parse_mode"] == "full_json_fallback"
+    assert result.history[1]["risk_breakdown"][0]["path"] == "arguments.location"
+
+
+def test_fielddiff_lite_relocalizes_function_before_repairing_arguments():
+    from toolremask.fielddiff import run_fielddiff_repair
+
+    adapter = ScriptedCompleteAdapter(
+        [
+            "1. function = book_flight",
+            "arguments.origin = SFO\narguments.destination = JFK",
+        ]
+    )
+    result = run_fielddiff_repair(
+        adapter=adapter,
+        prompt="Book flight origin SFO destination JFK.",
+        schema=SCHEMA,
+        gold={"name": "book_flight", "arguments": {"origin": "SFO", "destination": "JFK"}},
+        method="fielddiff_lite",
+        max_rounds=2,
+        initial_text='{"name":"get_weather","arguments":{"location":"SFO","date":"2026-06-10"}}',
+        use_gold_feedback=False,
+    )
+
+    assert "Select the top" in adapter.prompts[0]
+    assert "Selected tool:" in adapter.prompts[1]
+    assert result.final_text == '{"name":"book_flight","arguments":{"origin":"SFO","destination":"JFK"}}'
+
+
+def test_fielddiff_lite_config_can_disable_function_relocalization():
+    from toolremask.fielddiff import run_fielddiff_repair
+
+    adapter = ScriptedCompleteAdapter(["arguments.date = 2026-06-10"])
+    result = run_fielddiff_repair(
+        adapter=adapter,
+        prompt="Book flight origin SFO destination JFK.",
+        schema=SCHEMA,
+        gold={"name": "book_flight", "arguments": {"origin": "SFO", "destination": "JFK"}},
+        method="fielddiff_lite",
+        max_rounds=1,
+        initial_text='{"name":"get_weather","arguments":{"location":"SFO","date":"2026-06-10"}}',
+        use_gold_feedback=False,
+        fielddiff_lite_config={
+            "enable_instability": False,
+            "weights": {"schema": 1.0, "grounding": 1.0, "function": 0.0, "instability": 0.0, "proxy": 0.0},
+        },
+    )
+
+    assert "Select the top" not in adapter.prompts[0]
+    assert "Selected tool:" in adapter.prompts[0]
+    assert '"name":"get_weather"' in result.final_text
+
+
+def test_fielddiff_learned_repairs_schema_valid_argument_and_records_scores():
+    from toolremask.fielddiff import run_fielddiff_repair
+    from toolremask.learned_localizer import LearnedFieldLocalizer
+
+    model = LearnedFieldLocalizer(
+        feature_names=["lite_grounding", "is_name"],
+        weights={"lite_grounding": 5.0, "is_name": -4.0},
+        bias=-2.0,
+        threshold=0.5,
+    )
+    adapter = ScriptedCompleteAdapter(["arguments.location = Tokyo"])
+    result = run_fielddiff_repair(
+        adapter=adapter,
+        prompt="weather in Tokyo on 2026-06-10",
+        schema=SCHEMA,
+        gold={"name": "get_weather", "arguments": {"location": "Tokyo", "date": "2026-06-10"}},
+        method="fielddiff_learned",
+        max_rounds=1,
+        initial_text='{"name":"get_weather","arguments":{"location":"Paris","date":"2026-06-10"}}',
+        use_gold_feedback=False,
+        fielddiff_learned_config={"model": model, "max_risk_fields": 1, "lite_fallback": False},
+    )
+
+    assert '"location":"Tokyo"' in result.final_text
+    assert result.history[1]["risk_selected_fields"] == ["arguments.location"]
+    assert result.history[1]["learned_risk_breakdown"][0]["path"] == "arguments.location"
+
+
+def test_fielddiff_vr_reranks_multiple_field_candidates():
+    from toolremask.fielddiff import run_fielddiff_repair
+
+    adapter = ScriptedCompleteAdapter(
+        [
+            "arguments.location = Paris",
+            "arguments.location = Tokyo",
+        ]
+    )
+    result = run_fielddiff_repair(
+        adapter=adapter,
+        prompt="weather in Tokyo on 2026-06-10",
+        schema=SCHEMA,
+        gold={"name": "get_weather", "arguments": {"location": "Tokyo", "date": "2026-06-10"}},
+        method="fielddiff_vr",
+        max_rounds=1,
+        initial_text='{"name":"get_weather","arguments":{"location":"Paris","date":"2026-06-10"}}',
+        use_gold_feedback=False,
+        fielddiff_vr_config={"max_mask_sets": 1, "candidates_per_set": 2, "lite_fallback": False},
+    )
+
+    assert '"location":"Tokyo"' in result.final_text
+    assert result.history[1]["risk_selected_fields"] == ["arguments.location"]
+    assert len(result.history[1]["vr_candidates"]) == 2
+    assert result.history[1]["vr_candidates"][0]["text"] == result.final_text
+
+
+def test_fielddiff_vr_ar_uses_external_verifier_adapter():
+    from toolremask.fielddiff import run_fielddiff_repair
+
+    adapter = ScriptedCompleteAdapter(
+        [
+            "arguments.location = Paris",
+            "arguments.location = Tokyo",
+        ]
+    )
+    verifier = ScriptedCompleteAdapter(['{"score": 0.9}', '{"score": 0.1}'])
+    result = run_fielddiff_repair(
+        adapter=adapter,
+        prompt="weather in Tokyo on 2026-06-10",
+        schema=SCHEMA,
+        gold={"name": "get_weather", "arguments": {"location": "Tokyo", "date": "2026-06-10"}},
+        method="fielddiff_vr_ar",
+        max_rounds=1,
+        initial_text='{"name":"get_weather","arguments":{"location":"Paris","date":"2026-06-10"}}',
+        use_gold_feedback=False,
+        fielddiff_vr_config={
+            "max_mask_sets": 1,
+            "candidates_per_set": 2,
+            "ar_verifier": {"enabled": True, "weight": 2.0, "max_candidates": 2},
+        },
+        fielddiff_vr_verifier_adapter=verifier,
+    )
+
+    assert result.method == "fielddiff_vr_ar"
+    assert '"location":"Tokyo"' in result.final_text
+    assert len(verifier.prompts) == 2
+    assert result.history[1]["vr_candidates"][0]["components"]["ar_verifier"] == 0.9

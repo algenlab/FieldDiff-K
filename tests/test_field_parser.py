@@ -1,4 +1,4 @@
-from toolremask.field_parser import parse_argument_table, parse_function_candidates
+from toolremask.field_parser import parse_argument_table, parse_argument_table_with_metadata, parse_function_candidates
 from toolremask.field_prompt import build_argument_prompt, build_function_prompt
 from toolremask.field_state import initialize_field_state
 
@@ -79,6 +79,70 @@ def test_parse_argument_table_normalizes_python_math_function_strings():
 
     assert parsed == {"arguments.function": "x**2"}
     assert errors == {}
+
+
+def test_parse_argument_table_reports_field_table_parse_mode():
+    state = initialize_field_state(SCHEMA, '{"name":"get_weather","arguments":{"location":"Tokyo"}}', "missing")
+
+    parsed, errors, metadata = parse_argument_table_with_metadata("arguments.date = 2026-06-10", state)
+
+    assert parsed == {"arguments.date": "2026-06-10"}
+    assert errors == {}
+    assert metadata["parse_mode"] == "field_table"
+
+
+def test_parse_argument_table_falls_back_to_fenced_json_for_requested_fields_only():
+    state = initialize_field_state(SCHEMA, '{"name":"get_weather","arguments":{"location":"Tokyo"}}', "missing")
+    text = '```json\n{"name":"get_weather","arguments":{"location":"Paris","date":"2026-06-10","days":3}}\n```'
+
+    parsed, errors, metadata = parse_argument_table_with_metadata(text, state)
+
+    assert parsed == {"arguments.date": "2026-06-10", "arguments.days": 3}
+    assert errors == {}
+    assert metadata["parse_mode"] == "fenced_json"
+
+
+def test_parse_argument_table_falls_back_to_full_json_without_overwriting_frozen_fields():
+    state = initialize_field_state(SCHEMA, '{"name":"get_weather","arguments":{"location":"Tokyo"}}', "missing")
+    text = '{"name":"get_weather","arguments":{"location":"Paris","date":"2026-06-10"}}'
+
+    parsed, errors, metadata = parse_argument_table_with_metadata(text, state)
+
+    assert parsed == {"arguments.date": "2026-06-10"}
+    assert errors == {}
+    assert metadata["parse_mode"] == "full_json_fallback"
+
+
+def test_parse_argument_table_coerces_quoted_numeric_primitives():
+    state = initialize_field_state(SCHEMA, '{"name":"get_weather","arguments":{"location":"Tokyo"}}', "missing")
+
+    parsed, errors, metadata = parse_argument_table_with_metadata('arguments.days = "3"\narguments.alerts = "true"', state)
+
+    assert parsed == {"arguments.days": 3, "arguments.alerts": True}
+    assert errors == {}
+    assert metadata["parse_mode"] == "field_table"
+
+
+def test_parse_argument_table_preserves_object_for_union_type():
+    schema = {
+        "functions": [
+            {
+                "name": "summarize_votes",
+                "parameters": {
+                    "type": "object",
+                    "required": ["votes"],
+                    "properties": {"votes": {"type": ["array", "object"]}},
+                },
+            }
+        ]
+    }
+    state = initialize_field_state(schema, '{"name":"summarize_votes","arguments":{}}', "missing")
+
+    parsed, errors, metadata = parse_argument_table_with_metadata('arguments.votes = {"ref_call":0}', state)
+
+    assert parsed == {"arguments.votes": {"ref_call": 0}}
+    assert errors == {}
+    assert metadata["parse_mode"] == "field_table"
 
 
 def test_prompt_builders_separate_function_and_argument_phases():

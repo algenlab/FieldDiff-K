@@ -1,0 +1,16 @@
+{
+  "name": "nexusraven_dream_vanilla",
+  "mode": "dream",
+  "case_file": "data/nexusraven_singlecall_smoke.jsonl",
+  "max_rounds": 0,
+  "methods": [
+    "vanilla"
+  ],
+  "model": {
+    "name": "models/Dream-org__Dream-v0-Instruct-7B",
+    "max_new_tokens": 192,
+    "steps": 128,
+    "temperature": 0.0,
+    "seed": 0
+  }
+}

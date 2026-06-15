@@ -176,7 +176,7 @@ def test_offline_replay_adapter_uses_method_specific_outputs():
 
 
 def test_build_failure_pool_selects_vanilla_failures(tmp_path):
-    from scripts.build_failure_pool import build_failure_pool_records
+    from paper.DLM.scripts.build_failure_pool import build_failure_pool_records
 
     cases = [
         {"id": "case-1", "prompt": "one", "functions": [], "answer": {"name": "a", "arguments": {}}},

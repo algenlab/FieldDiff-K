@@ -1,5 +1,8 @@
 models/
 cache/
+external/
+data/external/
+results/
 
 __pycache__/
 *.py[cod]

@@ -99,12 +99,13 @@ def _normalize_functions(tools: list[dict[str, Any]] | dict[str, Any]) -> list[d
     functions = []
     for tool in tools:
         function = tool.get("function", tool)
-        functions.append(
-            {
-                "name": function.get("name"),
-                "parameters": function.get("parameters", {"type": "object", "properties": {}}),
-            }
-        )
+        normalized = {
+            "name": function.get("name"),
+            "parameters": function.get("parameters", {"type": "object", "properties": {}}),
+        }
+        if function.get("description") is not None:
+            normalized["description"] = function.get("description")
+        functions.append(normalized)
     return functions
 
 

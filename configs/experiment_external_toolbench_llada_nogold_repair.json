@@ -1,0 +1,35 @@
+{
+  "case_file": "data/external_repair_pools/toolbench_singlecall_pool.jsonl",
+  "evaluate_with_gold": true,
+  "fielddiff_lite": {
+    "enable_instability": true,
+    "function_margin": 0.2,
+    "instability_top_fields": 2,
+    "max_risk_fields": 2,
+    "weights": {
+      "function": 0.8,
+      "grounding": 1.0,
+      "instability": 0.5,
+      "proxy": 0.5,
+      "schema": 1.0
+    }
+  },
+  "max_rounds": 3,
+  "methods": [
+    "vanilla",
+    "full_regen",
+    "fielddiff_validator_remask",
+    "fielddiff_lite"
+  ],
+  "mode": "llada",
+  "model": {
+    "block_length": 32,
+    "gen_length": 128,
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "steps": 128,
+    "temperature": 0.0
+  },
+  "name": "external_toolbench_llada_nogold_repair",
+  "nogold_grounding_mode": "both",
+  "use_gold_feedback": false
+}

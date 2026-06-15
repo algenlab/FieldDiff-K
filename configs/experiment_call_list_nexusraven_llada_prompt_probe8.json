@@ -1,0 +1,20 @@
+{
+  "name": "call_list_nexusraven_llada_prompt_probe8",
+  "mode": "llada",
+  "case_file": "data/call_list_nexusraven_prompt_probe8.jsonl",
+  "max_rounds": 1,
+  "use_gold_feedback": true,
+  "methods": [
+    "call_list_vanilla",
+    "call_list_full_regen",
+    "call_list_fielddiff_validator",
+    "call_list_fielddiff_lite"
+  ],
+  "model": {
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "gen_length": 128,
+    "steps": 64,
+    "block_length": 32,
+    "temperature": 0.0
+  }
+}

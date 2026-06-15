@@ -1,0 +1,32 @@
+{
+  "name": "fielddiff_dream_learned_top1_threshold055_cross_full",
+  "mode": "dream",
+  "case_file": "data/dream_planv2_failure_pool.jsonl",
+  "repair_initial_source": "vanilla_output",
+  "max_rounds": 3,
+  "use_gold_feedback": false,
+  "evaluate_with_gold": true,
+  "nogold_grounding_mode": "both",
+  "fielddiff_lite": {
+    "max_risk_fields": 2,
+    "enable_instability": false,
+    "instability_top_fields": 2,
+    "function_margin": 0.2
+  },
+  "fielddiff_learned": {
+    "model_path": "results/fielddiff_learned_models/llada_for_dream/model.json",
+    "max_risk_fields": 1,
+    "threshold": 0.55,
+    "lite_fallback": true
+  },
+  "methods": [
+    "fielddiff_learned"
+  ],
+  "model": {
+    "name": "models/Dream-org__Dream-v0-Instruct-7B",
+    "max_new_tokens": 192,
+    "steps": 128,
+    "temperature": 0.0,
+    "seed": 0
+  }
+}

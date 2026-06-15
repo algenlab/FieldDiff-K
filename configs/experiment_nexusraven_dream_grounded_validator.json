@@ -1,0 +1,22 @@
+{
+  "name": "nexusraven_dream_grounded_validator",
+  "mode": "dream",
+  "case_file": "data/nexusraven_dream_failure_pool.jsonl",
+  "repair_initial_source": "vanilla_output",
+  "max_rounds": 3,
+  "use_gold_feedback": false,
+  "evaluate_with_gold": true,
+  "nogold_grounding_mode": "both",
+  "methods": [
+    "fielddiff_no_remask",
+    "fielddiff_validator_remask",
+    "fielddiff_k"
+  ],
+  "model": {
+    "name": "models/Dream-org__Dream-v0-Instruct-7B",
+    "max_new_tokens": 192,
+    "steps": 128,
+    "temperature": 0.0,
+    "seed": 0
+  }
+}

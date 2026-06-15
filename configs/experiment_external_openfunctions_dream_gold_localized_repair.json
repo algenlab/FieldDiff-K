@@ -1,0 +1,21 @@
+{
+  "case_file": "data/external_repair_pools/openfunctions_singlecall_pool.jsonl",
+  "evaluate_with_gold": true,
+  "max_rounds": 3,
+  "methods": [
+    "vanilla",
+    "full_regen",
+    "fielddiff_validator_remask"
+  ],
+  "mode": "dream",
+  "model": {
+    "max_new_tokens": 192,
+    "name": "models/Dream-org__Dream-v0-Instruct-7B",
+    "seed": 0,
+    "steps": 128,
+    "temperature": 0.0
+  },
+  "name": "external_openfunctions_dream_gold_localized_repair",
+  "nogold_grounding_mode": "off",
+  "use_gold_feedback": true
+}

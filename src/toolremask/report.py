@@ -19,6 +19,17 @@ SUMMARY_COLUMNS = [
     "field_preservation_rate",
     "edit_locality",
     "repair_success_failed_only",
+    "field_parse_success_rate",
+    "avg_masked_fields_per_round",
+    "avg_frozen_fields_per_round",
+    "duplicate_state_rate",
+    "avg_risk_selected_fields_per_round",
+    "avg_top_field_risk",
+    "risk_triggered_round_rate",
+    "instability_triggered_rate",
+    "field_localization_precision",
+    "field_localization_recall",
+    "field_localization_top1_hit_rate",
 ]
 
 

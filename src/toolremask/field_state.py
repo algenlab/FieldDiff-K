@@ -15,7 +15,7 @@ class FieldPhase(str, Enum):
 class ArgumentSpec:
     path: str
     name: str
-    json_type: str
+    json_type: str | list[str]
     required: bool = False
     description: str | None = None
     enum_values: list[Any] | None = None
@@ -176,8 +176,11 @@ def _parse_initial_tool_call(initial_text: str | None) -> tuple[str | None, dict
     return name if isinstance(name, str) else None, arguments if isinstance(arguments, dict) else {}
 
 
-def _normalize_type(raw_type: Any) -> str:
+def _normalize_type(raw_type: Any) -> str | list[str]:
     if isinstance(raw_type, list):
-        raw_type = raw_type[0] if raw_type else "string"
+        normalized = [_normalize_type(item) for item in raw_type if item]
+        flattened = [item for item in normalized if isinstance(item, str)]
+        deduped = list(dict.fromkeys(flattened))
+        return deduped or "string"
     aliases = {"float": "number", "double": "number", "dict": "object"}
     return aliases.get(str(raw_type or "string"), str(raw_type or "string"))

@@ -3,8 +3,10 @@ from toolremask.metrics import (
     argument_f1,
     destructive_edit_rate,
     edit_locality,
+    field_localization_metrics,
     field_preservation_rate,
     partial_correct_field_rate,
+    wrong_field_paths,
 )
 from toolremask.model_adapters import GenerationResult, ModelAdapter
 from toolremask.repair_loop import run_repair
@@ -157,6 +159,56 @@ def test_metrics_summary_includes_fielddiff_process_metrics():
 
     assert summary["field_parse_success_rate"] == 1.0
     assert summary["successful_round_index"] == 1.0
+
+
+def test_wrong_field_paths_include_function_and_argument_mismatches():
+    call = {"name": "bad_weather", "arguments": {"location": "Paris", "units": "metric"}}
+    gold = {"name": "get_weather", "arguments": {"location": "Tokyo", "date": "2026-06-10"}}
+
+    assert wrong_field_paths(call, gold) == ["name", "arguments.date", "arguments.location", "arguments.units"]
+
+
+def test_field_localization_metrics_score_selected_wrong_fields():
+    call = {"name": "get_weather", "arguments": {"location": "Paris", "date": "2026-06-10"}}
+    gold = {"name": "get_weather", "arguments": {"location": "Tokyo", "date": "2026-06-10"}}
+
+    metrics = field_localization_metrics(["arguments.location", "arguments.date"], call, gold)
+
+    assert metrics["field_localization_precision"] == 0.5
+    assert metrics["field_localization_recall"] == 1.0
+    assert metrics["field_localization_top1_hit_rate"] == 1.0
+
+
+def test_metrics_summary_includes_field_localization_metrics():
+    metrics = ExperimentMetrics()
+    metrics.rows = [
+        {
+            "method": "fielddiff_lite",
+            "rounds": 1,
+            "latency_s": 0.1,
+            "json_valid": True,
+            "schema_valid": True,
+            "function_correct": True,
+            "argument_f1": 1.0,
+            "executable": True,
+            "repair_success": True,
+            "destructive_edit_rate": 0.0,
+            "partial_correct_field_rate": 0.5,
+            "field_preservation_rate": 1.0,
+            "edit_locality": 0.1,
+            "initial_executable": False,
+            "error_type": "none",
+            "field_localization_precision": 0.5,
+            "field_localization_recall": 1.0,
+            "field_localization_top1_hit_rate": 1.0,
+        }
+    ]
+
+    summary = metrics.summary_by_method()["fielddiff_lite"]
+
+    assert summary["field_localization_precision"] == 0.5
+    assert summary["field_localization_recall"] == 1.0
+    assert summary["field_localization_top1_hit_rate"] == 1.0
 
 
 class FakeRepairAdapter(ModelAdapter):

@@ -1,0 +1,31 @@
+{
+  "name": "fielddiff_llada_learned_top1_cross_full",
+  "mode": "llada",
+  "case_file": "data/llada_planv2_failure_pool.jsonl",
+  "repair_initial_source": "vanilla_output",
+  "max_rounds": 3,
+  "use_gold_feedback": false,
+  "evaluate_with_gold": true,
+  "nogold_grounding_mode": "both",
+  "fielddiff_lite": {
+    "max_risk_fields": 2,
+    "enable_instability": false,
+    "instability_top_fields": 2,
+    "function_margin": 0.2
+  },
+  "fielddiff_learned": {
+    "model_path": "results/fielddiff_learned_models/dream_for_llada/model.json",
+    "max_risk_fields": 1,
+    "lite_fallback": true
+  },
+  "methods": [
+    "fielddiff_learned"
+  ],
+  "model": {
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "gen_length": 128,
+    "steps": 128,
+    "block_length": 32,
+    "temperature": 0.0
+  }
+}

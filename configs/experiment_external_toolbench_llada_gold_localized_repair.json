@@ -1,0 +1,21 @@
+{
+  "case_file": "data/external_repair_pools/toolbench_singlecall_pool.jsonl",
+  "evaluate_with_gold": true,
+  "max_rounds": 3,
+  "methods": [
+    "vanilla",
+    "full_regen",
+    "fielddiff_validator_remask"
+  ],
+  "mode": "llada",
+  "model": {
+    "block_length": 32,
+    "gen_length": 128,
+    "name": "models/GSAI-ML__LLaDA-8B-Instruct",
+    "steps": 128,
+    "temperature": 0.0
+  },
+  "name": "external_toolbench_llada_gold_localized_repair",
+  "nogold_grounding_mode": "off",
+  "use_gold_feedback": true
+}
