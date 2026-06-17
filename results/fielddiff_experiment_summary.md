@@ -1,6 +1,6 @@
 # FieldDiff 系列实验结果统一总结
 
-日期：2026-06-11
+日期：2026-06-17
 
 ## 文档维护说明
 
@@ -18,13 +18,107 @@
 - 将英文标题和主要英文叙述统一改为简体中文；模型名、方法名、配置 key、路径和指标字段名保持原样，方便和代码/结果文件对齐。
 - `planv2_*`、`planv3_*` 等旧 ToolRemask 结果仍只作为 baseline 或历史诊断，不并入当前 FieldDiff 主线。
 
+## 当前关键结果总览
+
+本节是论文写作和结果引用的入口；后续各节保留完整配置、路径、配对分析和诊断细节。
+
+### 读法与边界
+
+- 主方法应写成 `validator-localized field denoising repair`，不是 fully autonomous tool calling。
+- `gold/localized` 表示 repair 阶段知道错误字段或 localized validator feedback；这是当前最强、最稳定的主结果。
+- `no-gold` 表示 repair 阶段不使用 gold；最终评估仍用 gold。它用于 realism check 和瓶颈分析。
+- 外部数据集结果已经和 BFCL / NexusRaven 分开记录；ToolBench 已停止，不纳入完整主表。
+
+### 主结果 A：BFCL single-call failure repair
+
+| model | cases | full_regen | FieldDiff-no-remask | FieldDiff-validator | FieldDiff-K | json_validity | destructive_edit_rate | paired vs full_regen |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| LLaDA | 121 | 26/121 | 11/121 | **42/121** | 42/121 | 1.0000 | 0.0000 | p=0.0195205 |
+| Dream | 144 | 40/144 | 41/144 | **102/144** | 102/144 | 1.0000 | 0.0000 | p=6.38773e-15 |
+
+结论：主正结果非常清楚。FieldDiff-validator 明显优于 full regeneration，且保持 JSON validity 1.0、destructive edit rate 0.0。`FieldDiff-no-remask` 明显弱于 validator-remask，说明收益来自 iterative validator-guided field remasking，而不是一次性 slot filling。`FieldDiff-K` 与 validator 完全同胜负，不能作为主贡献。
+
+### 主结果 B：BFCL no-gold / self-localized variants
+
+| model | no-gold full_regen | grounded validator | FieldDiff-Lite | FieldDiff-Learned | FieldDiff-VR | gold validator upper |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| LLaDA | 7/121 | **20/121** | 16/121 | 14/121 | 14/121 | 42/121 |
+| Dream | 15/144 | 54/144 | 54/144 | **62/144** | 61/144 | 102/144 |
+
+结论：no-gold 方法显著强于 no-gold full_regen，尤其 Dream；但和 gold/localized upper bound 仍有明显差距。论文里应把 no-gold 作为 realism analysis：FieldDiff 能在无 gold 下改善结构稳定性和部分语义修复，但 autonomous localization 仍是主要瓶颈。
+
+NexusRaven single-call smoke / failure pool 也支持同方向但幅度较小：
+
+| model | failure cases | no-gold full_regen | grounded validator | FieldDiff-Lite | FieldDiff-Learned | FieldDiff-VR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| LLaDA | 73 | 3/73 | 5/73 | 5/73 | 4/73 | **7/73** |
+| Dream | 93 | 10/93 | 17/93 | 13/93 | 19/93 | **22/93** |
+
+结论：NexusRaven single-call 不是主表强结果，但能证明 field-level no-gold repair 的趋势不是 BFCL-only；Dream 上 VR 最强，LLaDA 提升小且不显著。
+
+### 主结果 C：外部 single-call 泛化
+
+| dataset | setting | model | vanilla | full_regen | FieldDiff-validator | 结论 |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| OpenFunctions | gold/localized | LLaDA | 62/112 | 64/112 | **69/112** | 小规模外部正结果 |
+| OpenFunctions | gold/localized | Dream | 39/112 | 45/112 | **56/112** | Dream 提升明显 |
+| WildToolBench step | gold/localized | LLaDA | 116/1783 | 225/1783 | **231/1783** | 正向但幅度小 |
+| WildToolBench step | gold/localized | Dream | 138/1783 | 276/1783 | **369/1783** | 强外部正结果 |
+| Gorilla APIBench | gold/localized | LLaDA | 24/1743 | 26/1743 | 26/1743 | exact success 过低，stress |
+| Gorilla APIBench | gold/localized | Dream | 10/1743 | 12/1743 | **14/1743** | 小幅提升，stress |
+
+外部 no-gold 结果也已补齐：OpenFunctions Dream 上 `fielddiff_validator_remask` 为 48/112，高于 full_regen 41/112；WildToolBench no-gold 上 full_regen 更稳，LLaDA 为 137/1783 vs FieldDiff-Lite 86/1783，Dream 为 195/1783 vs FieldDiff-Lite 125/1783。整体说明：外部 gold/localized 支持主 claim；外部 no-gold 更适合作为 autonomous localization bottleneck 的证据。
+
+### 主结果 D：BFCL parallel / multi-call CallList-FieldDiff
+
+| model | cases | vanilla | full_regen | call_list_fielddiff_validator | call_list_fielddiff_lite | paired vs full_regen |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| LLaDA | 400 | 184/400 | 205/400 | **219/400** | 187/400 | p=0.0649086 |
+| Dream | 400 | 15/400 | 26/400 | **71/400** | 22/400 | p=6.10828e-09 |
+
+Failure-only repair 口径：LLaDA validator 为 35/216，高于 full_regen 26/216；Dream validator 为 56/385，高于 full_regen 18/385。结论：call-list state space 是当前最有价值的扩展方向，能把 FieldDiff 从 single-call repair 推到 BFCL parallel / multi-call setting；no-gold call-list lite 仍弱。
+
+### 外部 call-list stress
+
+NexusRaven nested/parallel fast stress 已跑完 126 条。Dream 和 LLaDA 的 vanilla、full_regen、call_list_fielddiff_validator、call_list_fielddiff_lite strict exact success 均为 0/126。这个结果不是 evaluator 错误：126/126 gold call-list 都能通过本地 validator。FieldDiff 仍把 JSON validity 提升到 1.0、schema validity 提升到约 0.93-0.94，但失败转移到 function selection / nested semantic mismatch。该结果应作为 negative stress：结构控制有效，nested exact semantics 尚未解决。
+
+### 负结果与诊断结论
+
+- `FieldDiff-K`：在 single-call 主实验和 no-gold 实验中与 validator 完全同胜负，不能作为主贡献。
+- FieldDiff-Lite 的 lightweight instability signal：full vs no-instability 完全同胜负，应降级为 optional signal。
+- FieldDiff-Learned：提升定位指标，但 repair gain 不稳定；Dream 62/144 正向，LLaDA 14/121 退化。Top-1-only 更差，说明瓶颈不是简单 over-masking。
+- FieldDiff-VR：Dream 上有价值，BFCL 61/144、NexusRaven 22/93；LLaDA 不稳定。candidate oracle 显示主要瓶颈是 candidate generation miss，而不是 reranking。
+- `FieldDiff-VR-AR`：Qwen verifier 路径可运行，但 Dream BFCL / NexusRaven 与纯 VR 完全打平，延迟更高，适合 appendix negative result。
+- `FieldDiff-VR-CSA`：四个 full pools 与纯 VR 完全同胜负，说明 candidate-set consensus 没解决当前瓶颈。
+- Correction-aware SFT：已准备 431 条训练样本，但缺少 `peft` / `trl` / `datasets`，本轮只记录数据准备，不声称训练结果。
+
+### 当前投稿口径
+
+最稳写法：
+
+```text
+FieldDiff studies validator-localized field denoising for failed diffusion-LM tool calls.
+It converts tool calls into schema-field states, freezes validated fields, remasks erroneous fields,
+and asks the DLM to refill only masked fields. Under localized feedback, FieldDiff significantly
+outperforms full regeneration on BFCL-derived single-call failure pools and extends to BFCL
+parallel/multi-call call-list repair. No-gold variants and external stress tests show that autonomous
+field localization remains the key bottleneck.
+```
+
+不建议写法：
+
+- 不要声称 FieldDiff 已解决 autonomous tool calling。
+- 不要把 APIBench exact success 或 NexusRaven nested/parallel 0/126 写成主正结果。
+- 不要把 K、VR-AR、CSA 包装成主要方法贡献。
+
 ## 快速结论
 
-- 最强主结果仍是 gold/localized-feedback 的 `FieldDiff-validator`：LLaDA `42/121`，Dream `102/144`。
+- 最强主结果仍是 gold/localized-feedback 的 `FieldDiff-validator`：BFCL single-call LLaDA `42/121`，Dream `102/144`。
+- 外部 single-call gold/localized 已补齐：OpenFunctions 和 WildToolBench 支持主 claim，WildToolBench Dream 达到 `369/1783`，明显高于 full_regen `276/1783`。
 - no-gold 主线分为 Lite、Learned、VR：Lite 提供自定位风险分析，Learned 提升定位质量但 repair gain 不稳定，VR 在 Dream 和 NexusRaven 上最有正向信号。
-- `FieldDiff-K` 在多个实验中与 validator/grounded validator 完全同胜负，不能作为主贡献。
-- `FieldDiff-VR-AR` 的 Qwen AR verifier 路径可运行，但在 Dream BFCL 与 NexusRaven full pools 上和纯 VR 完全打平，且延迟更高，应作为 negative/appendix 结果。
+- `FieldDiff-K`、`FieldDiff-VR-AR`、`FieldDiff-VR-CSA` 都是负结果或诊断结果，不能作为主贡献。
 - CallList-FieldDiff 已完成 BFCL parallel / multi-call full experiment：Dream validator `71/400` 显著高于 full_regen `26/400`；LLaDA validator `219/400` 高于 full_regen `205/400`，但 p=0.0649。
+- NexusRaven call-list nested/parallel fast stress strict success 全为 0/126，但 FieldDiff 把 JSON/schema 结构指标显著拉高，应写成结构控制有效、nested semantics 未解决的 negative stress。
 
 ## 一、FieldDiff-validator 与 grounded no-gold 主实验
 
@@ -367,8 +461,8 @@ Smoke 结果只用于趋势判断，不作为主表。
 
 日期：2026-06-10
 
-本文件只记录 FieldDiff-Lite 相关实现与实验，和之前 FieldDiff-validator /
-grounded no-gold / FieldDiff-K 结果分开。
+本节记录 FieldDiff-Lite 相关实现与实验，并和前面的 FieldDiff-validator /
+grounded no-gold / FieldDiff-K 结果区分。
 
 ### 实现状态
 
@@ -790,9 +884,8 @@ NexusRaven 产物：
 
 日期：2026-06-10
 
-本文件只记录 `fielddiff_learned` 相关实现与实验，和
-`fielddiff_experiment_summary.md`、`fielddiff_lite_experiment_summary.md`
-分开维护。
+本节记录 `fielddiff_learned` 相关实现与实验，并和 FieldDiff-validator /
+FieldDiff-Lite 结果区分。
 
 ### 方法
 
@@ -1051,9 +1144,8 @@ FieldDiff-Learned 需要足够的 recall 来暴露所有与 repair 相关的字�
 
 日期：2026-06-11
 
-本文件只记录 `fielddiff_vr` 相关实现与实验，和
-`fielddiff_experiment_summary.md`、`fielddiff_lite_experiment_summary.md`、
-`fielddiff_learned_experiment_summary.md` 分开维护。
+本节记录 `fielddiff_vr` 相关实现与实验，并和 FieldDiff-validator、
+FieldDiff-Lite、FieldDiff-Learned 结果区分。
 
 ### 方法
 
@@ -1237,8 +1329,8 @@ Predictions 与 reports：
 
 日期：2026-06-11
 
-本文件只记录 `fielddiff_vr_ar` 的实现、smoke 验证和 Dream full-pool
-实验，和纯 `fielddiff_vr` full results 分开维护。
+本节记录 `fielddiff_vr_ar` 的实现、smoke 验证和 Dream full-pool
+实验，并和纯 `fielddiff_vr` full results 区分。
 
 ### 方法
 
@@ -1959,3 +2051,155 @@ CallList-FieldDiff 可以做，而且已经完成 BFCL parallel / multi-call ful
 | Dream | 15/400 | 26/400 | **71/400** | 相对 vanilla 和 full_regen 均强显著 |
 
 因此，call-list state space 是比 planv9 中 CSA 更值得保留的增强方向。它能把 FieldDiff 从 single-call repair 扩展到 BFCL parallel / multi-call setting；NexusRaven nested/parallel fast stress 进一步显示该扩展能稳定 JSON/schema/call-count 结构，但还不能解决 nested dependency 的 exact semantic match。no-gold call-list localization 和 nested function selection 仍需要增强。
+
+## 12. 外部 single-call repair pools 结果（2026-06-17）
+
+本节记录当前外部数据集完整实验结果，和前面的 BFCL / NexusRaven 结果分开。这里的外部 pool 分两类：
+
+- OpenFunctions / Gorilla APIBench：strict single-call 外部 pool。
+- WildToolBench step：从 WildToolBench 轨迹中抽取的 step-level single-call repair pool，不等同于官方 WildToolBench leaderboard setting。
+
+ToolBench step pool 已按当前实验策略停止，不纳入本节完整主表；它只保留为 stress/negative partial 结果，不作为完整外部泛化结论。
+
+### 12.1 实验设置
+
+| setting | feedback | methods | 说明 |
+| --- | --- | --- | --- |
+| no-gold | `use_gold_feedback=false` | `vanilla`, `full_regen`, `fielddiff_validator_remask`, `fielddiff_lite` | 不用 gold 定位错误；`fielddiff_validator_remask` 在这里是 grounded / proxy 版本。 |
+| gold/localized | `use_gold_feedback=true` | `vanilla`, `full_regen`, `fielddiff_validator_remask` | 使用 localized validator feedback，是 FieldDiff-validator 的主方法 / upper-bound 设置。 |
+
+方法含义：
+
+- `vanilla`：模型一次性原始生成，不做修复。
+- `full_regen`：看到 feedback 后整段 tool call 重新生成。
+- `fielddiff_validator_remask`：FieldDiff-validator；gold/localized 设置下由 validator 指出错误字段，no-gold 设置下只用 schema/grounding proxy。
+- `fielddiff_lite`：no-gold risk-localized FieldDiff。
+
+### 12.2 覆盖状态
+
+| dataset | setting | model | completed / total |
+| --- | --- | --- | ---: |
+| OpenFunctions | no-gold | LLaDA | 112/112 |
+| OpenFunctions | no-gold | Dream | 112/112 |
+| OpenFunctions | gold/localized | LLaDA | 112/112 |
+| OpenFunctions | gold/localized | Dream | 112/112 |
+| Gorilla APIBench | no-gold | LLaDA | 1743/1743 |
+| Gorilla APIBench | no-gold | Dream | 1743/1743 |
+| Gorilla APIBench | gold/localized | LLaDA | 1743/1743 |
+| Gorilla APIBench | gold/localized | Dream | 1743/1743 |
+| WildToolBench step | no-gold | LLaDA | 1783/1783 |
+| WildToolBench step | no-gold | Dream | 1783/1783 |
+| WildToolBench step | gold/localized | LLaDA | 1783/1783 |
+| WildToolBench step | gold/localized | Dream | 1783/1783 |
+
+说明：OpenFunctions、Gorilla APIBench、WildToolBench step 的 no-gold 和 gold/localized 结果均已补齐。ToolBench 已按实验策略停止，不纳入完整主表。
+
+### 12.3 OpenFunctions 完整结果
+
+OpenFunctions 是小规模 strict single-call 外部 pool，共 112 条。
+
+| setting | model | method | success | json_validity | schema_validity | field_parse_success_rate |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| no-gold | LLaDA | `vanilla` | 62/112 | 1.0000 | 0.9911 | - |
+| no-gold | LLaDA | `full_regen` | 62/112 | 1.0000 | 0.9911 | - |
+| no-gold | LLaDA | `fielddiff_validator_remask` | 60/112 | 1.0000 | 1.0000 | 0.3839 |
+| no-gold | LLaDA | `fielddiff_lite` | 61/112 | 1.0000 | 1.0000 | 0.4152 |
+| no-gold | Dream | `vanilla` | 39/112 | 0.9375 | 0.8661 | - |
+| no-gold | Dream | `full_regen` | 41/112 | 0.9643 | 0.9464 | - |
+| no-gold | Dream | `fielddiff_validator_remask` | 48/112 | 1.0000 | 1.0000 | 0.5232 |
+| no-gold | Dream | `fielddiff_lite` | 47/112 | 1.0000 | 1.0000 | 0.5173 |
+| gold/localized | LLaDA | `vanilla` | 62/112 | 1.0000 | 0.9911 | - |
+| gold/localized | LLaDA | `full_regen` | 64/112 | 1.0000 | 0.9911 | - |
+| gold/localized | LLaDA | `fielddiff_validator_remask` | **69/112** | 1.0000 | 1.0000 | 0.3690 |
+| gold/localized | Dream | `vanilla` | 39/112 | 0.9375 | 0.8661 | - |
+| gold/localized | Dream | `full_regen` | 45/112 | 0.9554 | 0.9018 | - |
+| gold/localized | Dream | `fielddiff_validator_remask` | **56/112** | 1.0000 | 1.0000 | 0.5740 |
+
+结论：
+
+- OpenFunctions gold/localized 支持主 claim：FieldDiff-validator 明显优于 vanilla / full_regen。
+- Dream 提升更明显：`39/112 -> 56/112`，相对 full_regen 也有 `+11`。
+- no-gold 下 Dream 仍有收益：`39/112 -> 48/112`；LLaDA no-gold 不提升，说明 no-gold localization 不是稳定主方法。
+
+### 12.4 Gorilla APIBench 完整结果
+
+Gorilla APIBench strict single-call pool 共 1743 条。该 pool 的 exact success 很低，因为 gold 往往要求精确库 API / 模型名 / positional 参数匹配；它更适合作为结构合法性 stress，而不是 FieldDiff 的核心成功率主表。
+
+| setting | model | method | success | json_validity | schema_validity | field_parse_success_rate |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| no-gold | LLaDA | `vanilla` | 24/1743 | 0.9966 | 0.9931 | - |
+| no-gold | LLaDA | `full_regen` | 24/1743 | 0.9989 | 0.9971 | - |
+| no-gold | LLaDA | `fielddiff_validator_remask` | 17/1743 | 1.0000 | 0.9989 | 0.3659 |
+| no-gold | LLaDA | `fielddiff_lite` | 20/1743 | 1.0000 | 0.9989 | 0.3839 |
+| no-gold | Dream | `vanilla` | 10/1743 | 0.9753 | 0.4842 | - |
+| no-gold | Dream | `full_regen` | 11/1743 | 0.9885 | 0.6081 | - |
+| no-gold | Dream | `fielddiff_validator_remask` | 11/1743 | 1.0000 | 0.9891 | 0.7661 |
+| no-gold | Dream | `fielddiff_lite` | 11/1743 | 1.0000 | 0.9914 | 0.7701 |
+| gold/localized | LLaDA | `vanilla` | 24/1743 | 0.9966 | 0.9931 | - |
+| gold/localized | LLaDA | `full_regen` | 26/1743 | 0.9989 | 0.9937 | - |
+| gold/localized | LLaDA | `fielddiff_validator_remask` | 26/1743 | 1.0000 | 0.9989 | 0.7543 |
+| gold/localized | Dream | `vanilla` | 10/1743 | 0.9753 | 0.4842 | - |
+| gold/localized | Dream | `full_regen` | 12/1743 | 0.9868 | 0.5691 | - |
+| gold/localized | Dream | `fielddiff_validator_remask` | **14/1743** | 1.0000 | 0.9891 | 0.9638 |
+
+结论：
+
+- APIBench exact success 整体过低，不适合作为主正结果。
+- FieldDiff 主要贡献是结构合法性：Dream 的 schema validity 从 vanilla 0.4842 / full_regen 0.5691-0.6081 提升到约 0.989。
+- gold/localized Dream 有小幅 exact success 提升：`10/1743 -> 14/1743`。
+- 该结果应写成外部 stress / limitation，而不是主方法强胜。
+
+### 12.5 WildToolBench step 完整结果
+
+WildToolBench step pool 是 trajectory-derived single-call repair pool，共 1783 条。
+
+| setting | model | method | success | json_validity | schema_validity | field_parse_success_rate |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| no-gold | LLaDA | `vanilla` | 116/1783 | 0.9355 | 0.8878 | - |
+| no-gold | LLaDA | `full_regen` | 137/1783 | 0.9652 | 0.9450 | - |
+| no-gold | LLaDA | `fielddiff_validator_remask` | 81/1783 | 1.0000 | 0.9630 | 0.6634 |
+| no-gold | LLaDA | `fielddiff_lite` | 86/1783 | 1.0000 | 0.9613 | 0.6242 |
+| no-gold | Dream | `vanilla` | 138/1783 | 0.7414 | 0.4442 | - |
+| no-gold | Dream | `full_regen` | 195/1783 | 0.8878 | 0.5996 | - |
+| no-gold | Dream | `fielddiff_validator_remask` | 121/1783 | 1.0000 | 0.9327 | 0.8067 |
+| no-gold | Dream | `fielddiff_lite` | 125/1783 | 1.0000 | 0.9282 | 0.8000 |
+| gold/localized | LLaDA | `vanilla` | 116/1783 | 0.9355 | 0.8878 | - |
+| gold/localized | LLaDA | `full_regen` | 225/1783 | 0.9591 | 0.8946 | - |
+| gold/localized | LLaDA | `fielddiff_validator_remask` | **231/1783** | 1.0000 | 0.8805 | 0.7270 |
+| gold/localized | Dream | `vanilla` | 138/1783 | 0.7414 | 0.4442 | - |
+| gold/localized | Dream | `full_regen` | 276/1783 | 0.8777 | 0.5008 | - |
+| gold/localized | Dream | `fielddiff_validator_remask` | **369/1783** | 1.0000 | 0.8609 | 0.8101 |
+
+结论：
+
+- no-gold 下 full_regen 更稳：WildToolBench no-gold 上 FieldDiff 的 exact success 低于 full_regen。
+- gold/localized 下 FieldDiff-validator 更强，尤其 Dream：`276/1783 -> 369/1783`，并保持 JSON validity 1.0。
+- LLaDA gold/localized 也超过 full_regen：`225/1783 -> 231/1783`，但幅度较小。
+- FieldDiff 在 WildToolBench 上仍显著改善结构合法性，尤其 Dream schema validity 从 full_regen 0.5008 提升到 0.8609。
+
+### 12.6 外部结果当前总体判断
+
+截至 2026-06-17，外部数据集结果支持以下写法：
+
+1. FieldDiff-validator 的主优势仍然来自 localized / gold-like feedback，而不是完全 no-gold autonomous repair。
+2. OpenFunctions 和 WildToolBench gold/localized 都显示 FieldDiff-validator 可以超过 full_regen；Dream 上最稳定。
+3. APIBench exact success 过低，应作为 stress / limitation，不作为主正结果。
+4. no-gold 外部结果显示 FieldDiff 能稳定提升 JSON/schema validity，但 exact success 通常不如 full_regen；这进一步支持论文中 “autonomous localization remains the bottleneck” 的边界叙述。
+5. 外部实验应分成主表和附录：OpenFunctions + WildToolBench gold/localized 可进主表；APIBench 和 no-gold 适合作为 realism / stress analysis。
+
+### 12.7 ToolBench step partial 结果（已停止，不进主表）
+
+ToolBench step pool 曾启动 no-gold partial run，但已经按实验策略停止。该结果不完整，不用于主表或完整外部泛化结论，只保留为运行记录和低优先级 stress 证据。
+
+| model | completed / total | method | success | json_validity | schema_validity | field_parse_success_rate |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| LLaDA | 629/1852 | `vanilla` | 89/631 | 0.9604 | 0.9160 | - |
+| LLaDA | 629/1852 | `full_regen` | 100/631 | 0.9477 | 0.9271 | - |
+| LLaDA | 629/1852 | `fielddiff_validator_remask` | 78/630 | 1.0000 | 0.9413 | 0.3455 |
+| LLaDA | 629/1852 | `fielddiff_lite` | 79/629 | 1.0000 | 0.9412 | 0.3536 |
+| Dream | 591/1852 | `vanilla` | 25/593 | 0.5582 | 0.3558 | - |
+| Dream | 591/1852 | `full_regen` | 54/592 | 0.6774 | 0.5743 | - |
+| Dream | 591/1852 | `fielddiff_validator_remask` | 7/592 | 1.0000 | 0.9882 | 0.9380 |
+| Dream | 591/1852 | `fielddiff_lite` | 9/591 | 1.0000 | 0.9865 | 0.9390 |
+
+说明：ToolBench partial 的趋势和 WildToolBench no-gold 类似，FieldDiff 提升 JSON/schema validity，但 exact success 低于 full_regen；由于 coverage 不完整且用户已要求停止，不应纳入主结论。
